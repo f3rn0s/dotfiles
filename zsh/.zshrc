@@ -44,19 +44,18 @@ alias tailscaledns="tailscale status | awk -F' ' '{print \$2\".turtle-vibe.ts.ne
 FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git --exclude .cache'
 FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 
-source ~/.zplug/init.zsh
-# needed for the newest version of plugins/git
-zplug "lib/async_prompt", from:oh-my-zsh
-zplug "plugins/git", from:oh-my-zsh, defer:1
-zplug "lib/history", from:oh-my-zsh
-zplug "junegunn/fzf", use:"shell/*.zsh"
-zplug "zsh-users/zsh-completions"
-#zplug "zsh-users/zsh-syntax-highlighting", defer:2
-zplug "zsh-users/zsh-history-substring-search", defer:2
-zplug "woefe/git-prompt.zsh", use:"git-prompt.zsh"
-# We must call this second so that git-prompt can have a chance to initalize
-zplug "~/.zsh", from:local, use:"classyTouch.zsh-theme", defer:3
-zplug load
+autoload -U colors && colors
+setopt prompt_subst
+
+# fpath must be set before compinit
+fpath+=(${ZDOTDIR:-~}/.cache/antidote/github.com/zsh-users/zsh-completions/src)
+
+autoload -Uz compinit && compinit -C
+
+source ${ZDOTDIR:-~}/.antidote/antidote.zsh
+antidote load
+
+source $HOME/.zsh/classyTouch.zsh-theme
 
 ip() {
     if [ ! -n "$1" ]; then
@@ -69,8 +68,11 @@ ip() {
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 autoload colors && colors
-
 typeset -Ag bright_color fg_bright_bold
 
 [ -f /usr/bin/mise ] && eval "$(/usr/bin/mise activate zsh)"
 [ -f /usr/bin/atuin ] && eval "$(atuin init zsh --disable-up-arrow)"
+
+# Pi
+export PATH="$HOME/.local/bin:$PATH"
+alias osmocom_fft='QT_QPA_PLATFORM=xcb osmocom_fft'
